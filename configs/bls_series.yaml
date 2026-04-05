@@ -1,0 +1,28 @@
+# LAUS — monthly, seasonally adjusted (verify IDs in BLS Series Report if needed).
+# https://www.bls.gov/help/hlpforma.htm#LA
+# API: https://api.bls.gov/publicAPI/v2/timeseries/data/
+
+start_year: 2022
+end_year: 2023
+
+states:
+  CA:
+    name: California
+    unemployment_series_id: LASST060000000000003
+    labor_force_series_id: LASST060000000000006
+  TX:
+    name: Texas
+    unemployment_series_id: LASST480000000000003
+    labor_force_series_id: LASST480000000000006
+  NY:
+    name: New York
+    unemployment_series_id: LASST360000000000003
+    labor_force_series_id: LASST360000000000006
+  FL:
+    name: Florida
+    unemployment_series_id: LASST120000000000003
+    labor_force_series_id: LASST120000000000006
+  WA:
+    name: Washington
+    unemployment_series_id: LASST530000000000003
+    labor_force_series_id: LASST530000000000006

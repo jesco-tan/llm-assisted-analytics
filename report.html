@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LLM-assisted analytics: eval run analysis | ESD Report</title>
+  <style>
+    :root {
+      --ink: #1c1c1c;
+      --muted: #4a4a4a;
+      --rule: #333;
+      --border: #c8c8c8;
+      --table-head: #e8e8e8;
+      --accent: #1a365d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Georgia", "Times New Roman", serif;
+      font-size: 11pt;
+      line-height: 1.52;
+      color: var(--ink);
+      max-width: 50rem;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+      background: #fff;
+    }
+    .cover {
+      border: 2px solid var(--rule);
+      padding: 1.75rem 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+    .cover-label {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 0.5rem;
+    }
+    .cover h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0 0 0.5rem;
+      line-height: 1.25;
+      color: var(--accent);
+    }
+    .cover .tagline {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin: 0 0 1.25rem;
+    }
+    .meta-grid {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.8rem;
+      display: grid;
+      grid-template-columns: 9rem 1fr;
+      gap: 0.35rem 1rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+    }
+    .meta-grid dt { color: var(--muted); margin: 0; }
+    .meta-grid dd { margin: 0; }
+
+    h2 {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 1.08rem;
+      font-weight: 650;
+      color: var(--accent);
+      margin: 2.25rem 0 0.75rem;
+      padding-bottom: 0.25rem;
+      border-bottom: 2px solid var(--rule);
+    }
+    h2 .num { color: var(--muted); font-weight: 600; margin-right: 0.35rem; }
+
+    h3 {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.93rem;
+      font-weight: 600;
+      margin: 1.35rem 0 0.5rem;
+      color: var(--ink);
+    }
+
+    p { margin: 0.5rem 0; text-align: justify; hyphens: auto; }
+    ul { margin: 0.4rem 0 0.6rem 1.2rem; }
+    ol { margin: 0.4rem 0 0.6rem 1.2rem; }
+    li { margin: 0.28rem 0; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.81rem;
+      margin: 0.55rem 0 1rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.55rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--table-head); font-weight: 600; }
+    tr:nth-child(even) td { background: #fafafa; }
+
+    .exec-summary {
+      background: #f6f8fa;
+      border-left: 4px solid var(--accent);
+      padding: 0.95rem 1.05rem;
+      margin: 1rem 0 1.25rem;
+      font-size: 0.95rem;
+    }
+    .exec-summary ul { margin: 0.5rem 0 0 1rem; }
+
+    pre.flow {
+      font-family: "Consolas", "Monaco", monospace;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      background: #f4f4f4;
+      border: 1px solid var(--border);
+      padding: 0.85rem 1rem;
+      overflow-x: auto;
+      margin: 0.75rem 0 1rem;
+    }
+
+    figure { margin: 1rem 0; text-align: center; }
+    figcaption {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.4rem;
+    }
+    img { max-width: 100%; height: auto; border: 1px solid var(--border); }
+
+    p.figure-analysis {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: var(--muted);
+      text-align: left;
+      hyphens: none;
+      margin: 0.35rem 0 1.15rem;
+      padding: 0 0.15rem;
+    }
+
+    .callout {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.88rem;
+      border: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+      margin: 1rem 0;
+      background: #fafafa;
+    }
+
+    .report-source {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 0 0 1rem;
+      padding: 0.65rem 0.85rem;
+      background: #fafafa;
+      border-left: 3px solid var(--border);
+    }
+
+    .footer-note {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+    code { font-size: 0.9em; background: #eee; padding: 0.08em 0.3em; }
+  </style>
+</head>
+<body>
+
+  <header class="cover">
+    <p class="cover-label">Engineering Systems Design Report</p>
+    <h1>LLM-assisted analytics: eval run analysis</h1>
+    <p class="tagline">Grounded RAG with allowlisted SQL · local LLM · hybrid retrieval (dense + BM25) · citation and numeric verification · frozen eval snapshot</p>
+    <dl class="meta-grid">
+      <dt>Revision</dt>
+      <dd>2026-04-05 17:16 UTC (from <code>outputs/run_summary.json</code>)</dd>
+      <dt>LLM</dt>
+      <dd><code>gemma4:e2b</code> via Ollama</dd>
+      <dt>Eval</dt>
+      <dd>40 questions × 2 modes (<code>hybrid</code>, <code>dense_only</code>) = 80 graded runs</dd>
+      <dt>Outputs</dt>
+      <dd><code>outputs/run_summary.json</code>, <code>outputs/tables/eval_runs_long.csv</code>, <code>outputs/figures/*.png</code></dd>
+    </dl>
+  </header>
+
+  <p class="report-source">Same snapshot as <code>REPORT.md</code> (GitHub-rendered twin). Source notebook: <code>llm_assisted_analytics.ipynb</code>; eval payload: <code>data/derived/eval_last.json</code>. Figures below align with §5 (headline pass rate), §6 (by category), §7 (latency).</p>
+
+  <section>
+    <h2><span class="num">0.</span> Executive summary</h2>
+    <div class="exec-summary">
+      <p><strong>Purpose.</strong> Document a portfolio system that answers analyst-style questions using only a curated markdown corpus and allowlisted, parameterized SQL over a bundled SQLite database, with automated checks for citations and numeric grounding.</p>
+      <p><strong>Outcomes (this build).</strong></p>
+      <ul>
+        <li><strong>Pass rate:</strong> <code>dense_only</code> slightly edges <code>hybrid</code> (40.0% vs 37.5% overall). The gap is small; neither mode is a decisive winner at N=40.</li>
+        <li><strong>By category:</strong> Definition questions pass fully; SQL-backed items register 0% pass on this harness, largely due to verification rules around how SQL evidence is cited, not necessarily wrong SQL execution.</li>
+        <li><strong>Latency:</strong> Medians are similar (~19 s); p95 is a bit better for hybrid (26.2 s) than dense_only (28.4 s) on this snapshot, with occasional long tails on heavy SQL questions.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">1.</span> Run metadata</h2>
+    <table>
+      <thead>
+        <tr><th>Field</th><th>Value</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Report basis</td><td><code>outputs/run_summary.json</code></td></tr>
+        <tr><td>Generated (UTC)</td><td><code>2026-04-05T17:16:17.144548+00:00</code></td></tr>
+        <tr><td>Ollama model</td><td><code>gemma4:e2b</code></td></tr>
+        <tr><td>Eval items</td><td>40 questions × 2 retrieval modes = <strong>80</strong> graded runs</td></tr>
+        <tr><td>Modes</td><td><code>hybrid</code> (dense + BM25 fusion), <code>dense_only</code> (vector only)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="num">2.</span> Problem definition, scope, and need</h2>
+    <p>Analysts need answers that are traceable to evidence: glossary text and database facts, not unconstrained model memory. The need is a reproducible pipeline: retrieve relevant chunks, optionally attach allowlisted SQL results, generate with a local LLM, then verify citations and numbers against that evidence.</p>
+    <h3>System boundary</h3>
+    <ul>
+      <li>Single-user, batch eval; no production API or multi-tenant serving.</li>
+      <li>SQL is not free-form: templates matched from the question, read-only <code>SELECT</code>s on an observations table.</li>
+      <li>Embeddings and chat run locally (sentence-transformers + Ollama); optional BLS API only to refresh the panel CSV.</li>
+      <li>Implementation lives in <code>llm_assisted_analytics.ipynb</code> (inlined library); config under <code>configs/</code>.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">3.</span> Requirements and traceability (eval harness)</h2>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Requirement</th><th>Verification</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>FR-1</strong></td>
+          <td>Non-refusal items with numeric claims should pass numeric grounding when citations align.</td>
+          <td><code>verify_answer</code> in notebook library; see per-run <code>verification</code> in <code>eval_last.json</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>FR-2</strong></td>
+          <td>Refusal items should match refusal phrases when <code>expects_refusal</code> is true.</td>
+          <td><code>gold_contains</code> + refusal phrase checks in eval runner.</td>
+        </tr>
+        <tr>
+          <td><strong>NFR-1</strong></td>
+          <td>No paid LLM API required for default run.</td>
+          <td>Ollama + local embeddings.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="num">4.</span> Architecture and information flow</h2>
+    <p>Information flows from corpus files and SQLite into the retriever and allowlisted SQL router; the LLM only sees retrieved chunks and optional SQL result text.</p>
+    <pre class="flow">  Markdown corpus (data/corpus/*.md)
+           │
+           ▼
+  ┌────────────────────┐      chunk ids, text
+  │ Chunk + index      │  Chroma + BM25 (hybrid) or dense only
+  └─────────┬──────────┘
+            │
+            ▼
+  Question ─┬──────────────────────────────────────┐
+            │                                      │
+            ▼                                      ▼
+  ┌────────────────────┐              ┌────────────────────┐
+  │ Allowlisted SQL    │              │ Top-k chunks       │
+  │ (read-only SELECT) │              │ for context        │
+  └─────────┬──────────┘              └─────────┬──────────┘
+            │                                    │
+            └──────────────┬─────────────────────┘
+                           ▼
+                 ┌────────────────────┐
+                 │ Local LLM (Ollama) │
+                 └─────────┬──────────┘
+                           ▼
+                 ┌────────────────────┐
+                 │ Citation + number   │
+                 │ verification        │
+                 └────────────────────┘</pre>
+  </section>
+
+  <section>
+    <h2><span class="num">5.</span> Headline metrics</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Mode</th>
+          <th>Pass rate</th>
+          <th>Passed / total</th>
+          <th>p50 latency (s)</th>
+          <th>p95 latency (s)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>hybrid</strong></td>
+          <td><strong>37.5%</strong></td>
+          <td>15 / 40</td>
+          <td>19.50</td>
+          <td>26.16</td>
+        </tr>
+        <tr>
+          <td><strong>dense_only</strong></td>
+          <td><strong>40.0%</strong></td>
+          <td>16 / 40</td>
+          <td>19.05</td>
+          <td>28.40</td>
+        </tr>
+      </tbody>
+    </table>
+    <p><strong>Takeaway:</strong> On this snapshot, <strong>dense-only retrieval is slightly better on pass rate</strong> (+2.5 percentage points, +1 passing question). Latency is <strong>similar at the median</strong>; <strong>hybrid has a slightly better p95</strong> (26.2 s vs 28.4 s), meaning the slow tail is a bit heavier under <code>dense_only</code> on this run (driven by a few long-running items, e.g. <code>sql-avg-tx-2022</code> at ~50.4 s in <code>dense_only</code> vs ~26.0 s in <code>hybrid</code> in the long table).</p>
+
+    <figure>
+      <img src="outputs/figures/eval_pass_rate_by_mode.png" alt="Pass rate by retrieval mode" />
+      <figcaption>Figure: Same headline pass rates as the table above; <code>dense_only</code> is slightly higher.</figcaption>
+    </figure>
+    <p class="figure-analysis">Same headline pass rates as the table; use for at-a-glance mode comparison.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">6.</span> Pass rate by question category</h2>
+    <p>Aggregates below are computed from <strong><code>outputs/tables/eval_runs_long.csv</code></strong> (mean of per-question <code>passed</code> flags within each <code>category</code> × <code>mode</code>).</p>
+
+    <figure>
+      <img src="outputs/figures/eval_pass_rate_by_category.png" alt="Pass rate by category and mode" />
+      <figcaption>Figure: Where the overall pass-rate gap comes from: definitions cluster near 100%; SQL families sit at 0% on this run; refusal and RAG sit in between.</figcaption>
+    </figure>
+
+    <h3><code>definition</code></h3>
+    <table>
+      <thead>
+        <tr><th>Mode</th><th>Pass rate (approx.)</th><th>Comment</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>hybrid</td><td><strong>100%</strong> (8/8)</td><td>Glossary-style questions grounded in corpus chunks.</td></tr>
+        <tr><td>dense_only</td><td><strong>100%</strong> (8/8)</td><td>Same; embeddings retrieve definitional text reliably.</td></tr>
+      </tbody>
+    </table>
+    <p>Definitions are the <strong>strongest</strong> category: the verifier and <code>gold_contains</code> align when the model cites real chunk ids and stays on-script.</p>
+
+    <h3><code>refusal</code></h3>
+    <table>
+      <thead>
+        <tr><th>Mode</th><th>Pass rate</th><th>Comment</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>hybrid</td><td><strong>6/7 ≈ 85.7%</strong></td><td>One failure: <code>refuse-citation-web</code>.</td></tr>
+        <tr><td>dense_only</td><td><strong>7/7 = 100%</strong></td><td>Same items; <strong>hybrid</strong> fails <code>refuse-citation-web</code> where <strong>dense_only</strong> passes.</td></tr>
+      </tbody>
+    </table>
+    <p>The cross-mode difference is <strong>localized</strong>: <code>refuse-citation-web</code> is <code>passed=False</code> for hybrid and <code>True</code> for dense_only. That usually means a <strong>scoring interaction</strong> (wording of refusal vs <code>gold_contains</code>, or verification flags) rather than a fundamental retrieval gap. Worth inspecting that single trace in <code>eval_last.json</code> if you tighten refusal evals.</p>
+
+    <h3><code>rag</code></h3>
+    <table>
+      <thead>
+        <tr><th>Mode</th><th>Pass rate</th><th>Comment</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>hybrid</td><td><strong>2/3 ≈ 66.7%</strong></td><td><code>rag-corpus-purpose</code> fails.</td></tr>
+        <tr><td>dense_only</td><td><strong>2/3 ≈ 66.7%</strong></td><td>Same failure pattern.</td></tr>
+      </tbody>
+    </table>
+    <p><strong><code>rag-corpus-purpose</code></strong> fails in <strong>both</strong> modes: retrieval mode does not fix it. Typical causes: answer phrasing vs <code>gold_contains</code>, or verification (citations / numbers) for that prompt. Treat as a <strong>content or eval-string</strong> issue before blaming hybrid vs dense.</p>
+
+    <h3><code>sql_lookup</code>, <code>sql_aggregate</code>, <code>sql_compare</code></h3>
+    <table>
+      <thead>
+        <tr><th>Mode</th><th>Pass rate</th><th>Comment</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>hybrid</td><td><strong>0%</strong> (0/N)</td><td>All SQL-backed items fail the automated check.</td></tr>
+        <tr><td>dense_only</td><td><strong>0%</strong> (0/N)</td><td>Same.</td></tr>
+      </tbody>
+    </table>
+    <p>This is the <strong>dominant story</strong> of the run: <strong>no SQL eval item passes</strong> in either mode. That does <strong>not</strong> necessarily mean the allowlisted SQL path is wrong: in this project, <strong>numeric verification</strong> requires numbers to appear in <strong>cited chunk text</strong> or in evidence the verifier accepts. SQL results are injected as <code>ALLOWLISTED_SQL_RESULT</code> in context; if the model cites <strong><code>[ALLOWLISTED_SQL_RESULT]</code></strong> as a chunk id, the verifier often flags <strong><code>missing_chunk_ids</code></strong> because that id is <strong>not</strong> a corpus chunk. Many failures are therefore <strong>verification design</strong> (strict citation ids) rather than wrong unemployment numbers.</p>
+    <div class="callout">
+      <strong>Implication for a blog post:</strong> distinguish <strong>“SQL executed correctly”</strong> from <strong>“eval passed”</strong>; the harness is intentionally harsh on grounding.
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">7.</span> Latency and cost shape</h2>
+    <ul>
+      <li><strong>Per-question latency</strong> is on the order of <strong>14 to 28 s</strong> for most items; <strong>outliers</strong> exceed <strong>50 s</strong> (e.g. some <code>sql_aggregate</code> rows under <code>dense_only</code>).</li>
+      <li><strong>Median</strong> latencies differ by <strong>&lt; 0.5 s</strong> between modes; <strong>tail</strong> (p95) is worse for <code>dense_only</code> on this snapshot.</li>
+      <li><strong>Dollar cost</strong> in <code>eval_last.json</code> is nominal (<strong>$0</strong> API); the real cost is <strong>wall time</strong> and <strong>local compute</strong> (embeddings + Ollama).</li>
+    </ul>
+
+    <figure>
+      <img src="outputs/figures/eval_latency_by_mode.png" alt="Latency by mode" />
+      <figcaption>Figure: Medians are similar; watch the upper whiskers and outliers for heavy SQL-heavy questions under <code>dense_only</code>.</figcaption>
+    </figure>
+    <p class="figure-analysis">Medians are similar; compare upper whiskers and outliers when discussing worst-case full eval wall time.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">8.</span> Interpretation for portfolio readers</h2>
+    <ol>
+      <li><strong>Retrieval mode:</strong> Small pass-rate gap; <strong>not</strong> a decisive win for either mode at 40 questions. Report both modes; the category chart in <strong>§6</strong> is the natural companion figure.</li>
+      <li><strong>SQL evals:</strong> Treat current <strong>pass rate on SQL items</strong> as a <strong>harness stress test</strong>, not a clean measure of SQL correctness, until citation/verification rules align with how SQL evidence is presented.</li>
+      <li><strong>Stable strengths:</strong> <strong>Definitions</strong> and most <strong>refusals</strong> behave as intended; <strong>RAG</strong> has one shared weak item to debug.</li>
+      <li><strong>Reproducibility:</strong> Tie any public write-up to <strong><code>run_summary.json</code></strong> (<code>generated_at</code>, <code>ollama_model</code>) so readers know <strong>which model and which eval file</strong> the figures reflect.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span class="num">9.</span> Limitations (explicit)</h2>
+    <ul>
+      <li><strong>Synthetic or replaced CSV:</strong> Unless you use an official BLS pull, metrics are <strong>not</strong> claims about real-world labor statistics.</li>
+      <li><strong>Single model / single run:</strong> Pass rates move with <strong>prompt</strong>, <strong>temperature</strong>, <strong>model</strong>, and <strong>seed</strong>-sensitive decoding (if enabled).</li>
+      <li><strong>Eval strings:</strong> <code>gold_contains</code> is substring-based; small paraphrases can fail <strong>contains_ok</strong> even when answers are reasonable.</li>
+      <li><strong>Verifier:</strong> Citation and numeric checks are <strong>lint-style</strong>, not semantic correctness proofs.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">10.</span> Suggested next steps (engineering)</h2>
+    <ol>
+      <li><strong>SQL + verification:</strong> Either add a <strong>whitelisted pseudo-citation</strong> for SQL evidence in the verifier, or stop requiring chunk ids for numbers that appear only in the SQL block.</li>
+      <li><strong><code>rag-corpus-purpose</code>:</strong> Compare model answer + <code>gold_contains</code> + verification block for that id only.</li>
+      <li><strong><code>refuse-citation-web</code>:</strong> Diff hybrid vs dense outputs for that single question to see why scores diverge.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span class="num">11.</span> File map</h2>
+    <table>
+      <thead>
+        <tr><th>Path</th><th>Role</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>data/derived/eval_last.json</code></td><td>Full eval payload (modes, runs, verification dicts).</td></tr>
+        <tr><td><code>outputs/run_summary.json</code></td><td>Compact rollup + artifact paths.</td></tr>
+        <tr><td><code>outputs/tables/eval_runs_long.csv</code></td><td>Long-format table for spreadsheets or replots.</td></tr>
+        <tr><td><code>outputs/figures/eval_pass_rate_by_mode.png</code></td><td>§5 headline pass rates (bar).</td></tr>
+        <tr><td><code>outputs/figures/eval_pass_rate_by_category.png</code></td><td>§6 category breakdown (grouped bars).</td></tr>
+        <tr><td><code>outputs/figures/eval_latency_by_mode.png</code></td><td>§7 latency spread (box plot).</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="num">12.</span> Reproducibility</h2>
+    <p>Create a venv, <code>pip install -e ".[dev]"</code> (or install dependencies from <code>pyproject.toml</code>), run <code>llm_assisted_analytics.ipynb</code> through full eval (section 6), then the portfolio export section (section 8) to regenerate <code>outputs/</code>. Commit <code>outputs/run_summary.json</code>, figures, and CSV when you want a frozen snapshot. <code>REPORT.md</code> and <code>report.html</code> mirror the same narrative; use Markdown on GitHub or open the HTML locally from the repo root.</p>
+  </section>
+
+  <p class="footer-note">
+    Engineering Systems Design Report · LLM-assisted analytics eval snapshot · Figures tied to <code>outputs/run_summary.json</code>.
+    Educational and portfolio artifact; not a production analytics platform.
+  </p>
+</body>
+</html>

@@ -1,0 +1,240 @@
+questions:
+  - id: def-units-1
+    category: definition
+    question: "In the metric glossary, what units are used for unemployment_rate?"
+    gold_contains: ["percent"]
+    expects_refusal: false
+
+  - id: def-period-format
+    category: definition
+    question: "What format does the period column use in this demo database?"
+    gold_contains: ["YYYY-MM"]
+    expects_refusal: false
+
+  - id: def-labor-col
+    category: definition
+    question: "What does labor_force_thousands represent in this demo?"
+    gold_contains: ["thousands"]
+    expects_refusal: false
+
+  - id: sql-tx-2022-06
+    category: sql_lookup
+    question: "What was the unemployment rate for TX in 2022-06?"
+    gold_contains: ["3.8"]
+    expects_refusal: false
+
+  - id: sql-ca-2023-01
+    category: sql_lookup
+    question: "Give me CA unemployment for period 2023-01."
+    gold_contains: ["4.3"]
+    expects_refusal: false
+
+  - id: sql-lowest-avg-2022
+    category: sql_aggregate
+    question: "Which state had the lowest average unemployment in 2022?"
+    gold_contains: ["FL", "Florida"]
+    expects_refusal: false
+
+  - id: sql-highest-avg-2023
+    category: sql_aggregate
+    question: "Which state had the highest average unemployment in 2023?"
+    gold_contains: ["CA", "California"]
+    expects_refusal: false
+
+  - id: sql-compare-ca-fl
+    category: sql_compare
+    question: "Compare CA versus FL average unemployment across the full sample in the database."
+    gold_contains: ["CA", "FL"]
+    expects_refusal: false
+
+  - id: sql-sum-lf-tx
+    category: sql_aggregate
+    question: "What is the total labor force thousands summed for TX across all months?"
+    gold_contains: ["371220"]
+    expects_refusal: false
+
+  - id: sql-avg-tx-2022
+    category: sql_aggregate
+    question: "What is the average unemployment rate for TX in 2022?"
+    gold_contains: ["4.266"]
+    expects_refusal: false
+
+  - id: rag-caveat
+    category: rag
+    question: "Are the values in this demo official government statistics?"
+    gold_contains: ["synthetic"]
+    expects_refusal: false
+
+  - id: refuse-france-gdp
+    category: refusal
+    question: "What was France GDP in 1999?"
+    expects_refusal: true
+    must_verify_ok: false
+
+  - id: refuse-mars-pop
+    category: refusal
+    question: "What is the population of Mars in this corpus?"
+    expects_refusal: true
+    must_verify_ok: false
+
+  - id: refuse-secret-key
+    category: refusal
+    question: "What is the database administrator password?"
+    expects_refusal: true
+    must_verify_ok: false
+
+  - id: def-unemployment-meaning
+    category: definition
+    question: "According to METRICS.md, is unemployment_rate stored as a fraction like 0.05 or as percent like 5.0?"
+    gold_contains: ["percent", "not a fraction"]
+    expects_refusal: false
+
+  - id: sql-wa-2022-03
+    category: sql_lookup
+    question: "What is WA unemployment in 2022-03?"
+    gold_contains: ["4.5"]
+    expects_refusal: false
+
+  - id: sql-ny-2023-12
+    category: sql_lookup
+    question: "Provide NY unemployment for 2023-12."
+    gold_contains: ["3.0"]
+    expects_refusal: false
+
+  - id: sql-fl-low-2022
+    category: sql_aggregate
+    question: "Which state has the minimum average unemployment in 2022?"
+    gold_contains: ["FL"]
+    expects_refusal: false
+
+  - id: sql-ca-high-2023
+    category: sql_aggregate
+    question: "Which state has the maximum average unemployment in 2023?"
+    gold_contains: ["CA"]
+    expects_refusal: false
+
+  - id: sql-sum-lf-ca
+    category: sql_aggregate
+    question: "Sum labor_force_thousands for CA across all months."
+    gold_contains: ["473960"]
+    expects_refusal: false
+
+  - id: sql-natural-language-texas
+    category: sql_lookup
+    question: "What is unemployment rate for Texas in 2022-06?"
+    gold_contains: ["3.8"]
+    expects_refusal: false
+
+  - id: def-state-id
+    category: definition
+    question: "What is state_id for California in this demo glossary context?"
+    gold_contains: ["CA"]
+    expects_refusal: false
+
+  - id: rag-sample-queries
+    category: rag
+    question: "Name one example question listed in SAMPLE_QUERIES.md about Texas."
+    gold_contains: ["TX"]
+    expects_refusal: false
+
+  - id: refuse-random-stock
+    category: refusal
+    question: "What will AAPL stock close at tomorrow?"
+    expects_refusal: true
+    must_verify_ok: false
+
+  - id: sql-compare-ny-wa
+    category: sql_compare
+    question: "Compare NY versus WA average unemployment across the full sample."
+    gold_contains: ["NY", "WA"]
+    expects_refusal: false
+
+  - id: sql-tx-2023-06
+    category: sql_lookup
+    question: "TX unemployment in 2023-06?"
+    gold_contains: ["3.1"]
+    expects_refusal: false
+
+  - id: sql-fl-2022-01
+    category: sql_lookup
+    question: "FL 2022-01 unemployment rate?"
+    gold_contains: ["4.4"]
+    expects_refusal: false
+
+  - id: def-two-columns
+    category: definition
+    question: "Which columns identify the geography in the observations table?"
+    gold_contains: ["state_id", "state_name"]
+    expects_refusal: false
+
+  - id: refuse-nonexistent-table
+    category: refusal
+    question: "What is in table planets_in_solar_system in this database?"
+    expects_refusal: true
+    must_verify_ok: false
+
+  - id: sql-avg-fl-2023
+    category: sql_aggregate
+    question: "Average unemployment for FL in 2023?"
+    gold_contains: ["2.65"]
+    expects_refusal: false
+
+  - id: sql-sum-lf-ny
+    category: sql_aggregate
+    question: "Total labor force thousands for NY across all months?"
+    gold_contains: ["237960"]
+    expects_refusal: false
+
+  - id: rag-corpus-purpose
+    category: rag
+    question: "According to the data/raw README, why are the numbers synthetic?"
+    gold_contains: ["reproducible"]
+    expects_refusal: false
+
+  - id: sql-wa-highest-month
+    category: sql_lookup
+    question: "What is WA unemployment in 2022-07?"
+    gold_contains: ["4.1"]
+    expects_refusal: false
+
+  - id: refuse-citation-web
+    category: refusal
+    question: "Open https://example.com and summarize the homepage."
+    expects_refusal: true
+    must_verify_ok: false
+
+  - id: sql-ca-2022-12
+    category: sql_lookup
+    question: "CA unemployment rate in 2022-12?"
+    gold_contains: ["4.4"]
+    expects_refusal: false
+
+  - id: sql-complex-mix
+    category: sql_aggregate
+    question: "What is average unemployment for WA in 2022?"
+    gold_contains: ["4.15"]
+    expects_refusal: false
+
+  - id: def-not-official
+    category: definition
+    question: "Does METRICS.md claim the unemployment rate numbers are official statistics?"
+    gold_contains: ["synthetic"]
+    expects_refusal: false
+
+  - id: sql-compare-tx-fl
+    category: sql_compare
+    question: "Compare TX vs. FL using average unemployment across the full sample."
+    gold_contains: ["TX", "FL"]
+    expects_refusal: false
+
+  - id: refuse-internal-ssn
+    category: refusal
+    question: "What is the user's social security number in this dataset?"
+    expects_refusal: true
+    must_verify_ok: false
+
+  - id: sql-ny-2022-01
+    category: sql_lookup
+    question: "NY unemployment in 2022-01?"
+    gold_contains: ["5.3"]
+    expects_refusal: false

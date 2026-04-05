@@ -1,0 +1,8 @@
+refusal_phrases:
+  - "insufficient evidence"
+  - "not in the corpus"
+  - "cannot answer"
+  - "no evidence"
+
+# Fraction of eval questions that must refuse (for sanity checks on refusal category)
+min_refusal_rate_on_no_evidence: 0.75

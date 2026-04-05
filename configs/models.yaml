@@ -1,0 +1,21 @@
+# Local Ollama (OpenAI-compatible API at /v1/chat/completions)
+ollama:
+  base_url: "http://127.0.0.1:11434"
+  model: "gemma4:e2b"
+  temperature: 0.1
+  # Timeout seconds for generation (Gemma 4 can be slow on laptop GPUs)
+  timeout_s: 300
+
+embeddings:
+  model_id: "sentence-transformers/all-MiniLM-L6-v2"
+
+chunking:
+  max_chars: 900
+  overlap_chars: 120
+
+retrieval:
+  top_k_dense: 24
+  top_k_sparse: 24
+  top_k_fused: 8
+  # dense_only | hybrid
+  mode: "hybrid"

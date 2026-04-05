@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-04-05T17:16:17.144548+00:00",
+  "eval_source": "C:/Users/Jesco/Documents/GitHub/llm-assisted-analytics/data/derived/eval_last.json",
+  "ollama_model": "gemma4:e2b",
+  "modes": {
+    "hybrid": {
+      "pass_rate": 0.375,
+      "passed": 15,
+      "total": 40,
+      "p50_latency_s": 19.49993020000693,
+      "p95_latency_s": 26.16327540000202
+    },
+    "dense_only": {
+      "pass_rate": 0.4,
+      "passed": 16,
+      "total": 40,
+      "p50_latency_s": 19.052904500000295,
+      "p95_latency_s": 28.397818999990704
+    }
+  },
+  "artifacts": {
+    "figures": [
+      "outputs\\figures\\eval_pass_rate_by_mode.png",
+      "outputs\\figures\\eval_pass_rate_by_category.png",
+      "outputs\\figures\\eval_latency_by_mode.png"
+    ],
+    "tables": [
+      "outputs\\tables\\eval_runs_long.csv"
+    ]
+  }
+}
